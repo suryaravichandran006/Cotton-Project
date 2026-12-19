@@ -12,6 +12,50 @@ ImageNet-1K → Cotton Leaves → Cotton Seeds → Raw/Ginned Cotton → Final C
 
 The leaf and seed classifiers are **training stages only**. At deployment, Cotton Grade runs one final raw-cotton classifier through a FastAPI backend and a Next.js web application.
 
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-Transfer_learning-EE4C2C?logo=pytorch) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi) ![Status](https://img.shields.io/badge/Status-Research_in_progress-blue)
+
+[Research question](#research-question) · [Quick start](#quick-start) · [Evaluation rules](#evaluation-rules) · [Documentation](#documentation)
+
+## Research at a glance
+
+| Experiment | Reported result | Evidence boundary |
+| --- | ---: | --- |
+| Leaf classification | 98.80% macro-F1 | 169 test images |
+| Seed classification | 95.61% macro-F1 | 68 test images |
+| Quality pilot: progressive | 76.2% accuracy | 231/303 known-lot images |
+| Quality pilot: matched direct control | 79.5% accuracy | 241/303 known-lot images |
+| Quality pilot: leaf-only | 69.3% accuracy | 210/303 known-lot images |
+| Final cultivar classification | Pending | CATGO dataset pending |
+
+Progressive transfer underperformed the matched direct control by 3.3 percentage points in the quality pilot. This is a meaningful negative result, not evidence of improved cultivar recognition. These are previously reported measurements.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    I["Pretrained ConvNeXt backbone"] --> L["Leaf training"]
+    L --> S["Seed training"]
+    S --> F["Final cultivar training — pending"]
+    I --> C["Controlled direct transfer"]
+    C --> F
+    S --> Q["Separate frozen-backbone quality pilot"]
+    Q --> H["Lot matching and property heads"]
+    F --> R["Model registry"]
+    R --> API["FastAPI inference"]
+    H --> API
+    API --> UI["Next.js research and analysis UI"]
+```
+
+The cultivar experiment and quality pilot are separate tasks. The quality pilot uses provisional lot-average labels and does not establish laboratory measurement accuracy.
+
+| Layer | Implementation |
+| --- | --- |
+| ML | PyTorch, ConvNeXt, controlled transfer, calibration, Grad-CAM |
+| API | FastAPI, image validation, model registry |
+| Frontend | Next.js research and analysis interface |
+| Storage | SQLite development, PostgreSQL-compatible persistence |
+| Delivery | Docker, Git LFS model artifacts, GitHub Actions |
+
 ## Research question
 
 > Does progressive cotton-domain adaptation improve final cultivar recognition compared with direct ImageNet transfer?
@@ -271,3 +315,7 @@ CI additionally runs a Playwright end-to-end mock inference flow.
 ## Scientific disclaimer
 
 Cotton Grade is a computer-vision decision-support system. It does not replace laboratory fibre testing, verified provenance, or regulatory/commercial quality procedures.
+
+---
+
+[Portfolio](https://suryaravichandran006.github.io/Portfolio/)
